@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>أسئلة قواعد البيانات</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b0f19;
+      --card: rgba(26, 37, 53, .78);
+      --line: #2c3b52;
+      --ok: #00f5a0;
+      --no: #ff6b6b;
+      --c1: #00f2fe;
+      --c2: #4facfe;
+      --txt: #eef4ff;
+      --mut: #93a4bd
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent
+    }
+
+    body {
+      font-family: Cairo, Tahoma, sans-serif;
+      color: var(--txt);
+      min-height: 100vh;
+      line-height: 1.7;
+      background: radial-gradient(circle at 90% 0, rgba(0, 242, 254, .13), transparent 45%), radial-gradient(circle at 0 90%, rgba(79, 172, 254, .13), transparent 45%), var(--bg);
+      background-attachment: fixed
+    }
+
+    main {
+      max-width: 680px;
+      margin: auto;
+      padding: calc(16px + env(safe-area-inset-top)) 16px 32px
+    }
+
+    button,
+    label {
+      font: inherit;
+      color: inherit;
+      cursor: pointer;
+      touch-action: manipulation
+    }
+
+    button:focus-visible,
+    input:focus-visible {
+      outline: 3px solid var(--c1);
+      outline-offset: 2px
+    }
+
+    .hidden {
+      display: none !important
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px)
+    }
+
+    .logo {
+      width: 84px;
+      height: 84px;
+      margin: 12px auto;
+      border-radius: 24px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, var(--c1), var(--c2));
+      box-shadow: 0 0 40px rgba(0, 242, 254, .4)
+    }
+
+    h1 {
+      text-align: center;
+      font-weight: 900;
+      font-size: 1.9rem;
+      background: linear-gradient(90deg, var(--c1), var(--c2));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent
+    }
+
+    .sub {
+      text-align: center;
+      color: var(--mut);
+      margin-bottom: 18px
+    }
+
+    .toggle {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      min-height: 56px;
+      padding: 0 16px;
+      margin-bottom: 8px
+    }
+
+    .toggle input {
+      width: 24px;
+      height: 24px;
+      accent-color: var(--c2)
+    }
+
+    h2 {
+      font-size: 1.1rem;
+      margin: 20px 0 10px
+    }
+
+    .sec {
+      display: flex;
+      width: 100%;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      min-height: 58px;
+      padding: 10px 16px;
+      margin-bottom: 8px;
+      text-align: start;
+      font-weight: 700
+    }
+
+    .sec small {
+      color: var(--c1);
+      white-space: nowrap
+    }
+
+    .btn {
+      min-height: 54px;
+      border: 1px solid var(--line);
+      background: var(--card);
+      border-radius: 14px;
+      padding: 6px 16px;
+      font-weight: 700;
+      width: 100%
+    }
+
+    .btn.main {
+      border: 0;
+      color: #06121f;
+      font-weight: 900;
+      background: linear-gradient(90deg, var(--c1), var(--c2))
+    }
+
+    .btn:disabled {
+      opacity: .4;
+      cursor: default
+    }
+
+    .top {
+      position: sticky;
+      top: env(safe-area-inset-top);
+      z-index: 5;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      background: rgba(26, 37, 53, .94)
+    }
+
+    .stats {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums
+    }
+
+    .g {
+      color: var(--ok)
+    }
+
+    .r {
+      color: var(--no)
+    }
+
+    .bar {
+      height: 7px;
+      background: var(--line);
+      border-radius: 9px;
+      margin-top: 6px;
+      overflow: hidden
+    }
+
+    .bar i {
+      display: block;
+      height: 100%;
+      background: linear-gradient(90deg, var(--c1), var(--c2));
+      transition: width .35s
+    }
+
+    #qcard {
+      padding: 18px;
+      animation: in .3s ease;
+      touch-action: pan-y
+    }
+
+    @keyframes in {
+      from {
+        opacity: 0;
+        transform: translateY(12px)
+      }
+    }
+
+    #qtag {
+      color: var(--c1);
+      font-size: .85rem
+    }
+
+    #qtext {
+      font-size: 1.18rem;
+      font-weight: 700;
+      margin-bottom: 14px;
+      white-space: pre-line;
+      unicode-bidi: plaintext
+    }
+
+    .opt {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      min-height: 58px;
+      padding: 8px 12px;
+      margin-top: 10px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: #111a29;
+      text-align: start;
+      font-weight: 600
+    }
+
+    .opt b {
+      flex: none;
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: var(--line);
+      display: grid;
+      place-items: center
+    }
+
+    .opt span {
+      unicode-bidi: plaintext
+    }
+
+    .opt:disabled {
+      cursor: default
+    }
+
+    .opt.ok {
+      border-color: var(--ok);
+      background: rgba(0, 245, 160, .16)
+    }
+
+    .opt.ok b {
+      background: var(--ok);
+      color: #052016
+    }
+
+    .opt.no {
+      border-color: var(--no);
+      background: rgba(255, 107, 107, .16)
+    }
+
+    .opt.no b {
+      background: var(--no);
+      color: #2a0606
+    }
+
+    .pop {
+      animation: pop .35s
+    }
+
+    .shake {
+      animation: shake .4s
+    }
+
+    @keyframes pop {
+      50% {
+        transform: scale(1.035)
+      }
+    }
+
+    @keyframes shake {
+
+      20%,
+      60% {
+        transform: translateX(-8px)
+      }
+
+      40%,
+      80% {
+        transform: translateX(8px)
+      }
+    }
+
+    #quit {
+      margin-top: 10px;
+      color: var(--mut)
+    }
+
+    .nav {
+      margin-top: 14px
+    }
+
+    .nav div {
+      display: flex;
+      gap: 10px
+    }
+
+    .ring {
+      --p: 0;
+      width: 180px;
+      height: 180px;
+      margin: 10px auto;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: conic-gradient(var(--c1) calc(var(--p)*1%), var(--line) 0)
+    }
+
+    .ring span {
+      width: 146px;
+      height: 146px;
+      border-radius: 50%;
+      background: var(--bg);
+      display: grid;
+      place-items: center;
+      font-size: 2.3rem;
+      font-weight: 900
+    }
+
+    #grade {
+      text-align: center;
+      font-size: 1.5rem;
+      font-weight: 900
+    }
+
+    .three {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 14px 0;
+      text-align: center
+    }
+
+    .three .card {
+      padding: 10px
+    }
+
+    .three b {
+      display: block;
+      font-size: 1.3rem
+    }
+
+    .log {
+      padding: 14px;
+      margin-bottom: 10px
+    }
+
+    .log p {
+      white-space: pre-line;
+      unicode-bidi: plaintext
+    }
+
+    .actions {
+      display: grid;
+      gap: 10px;
+      margin-top: 18px
+    }
+
+    @media (prefers-reduced-motion:reduce) {
+      * {
+        animation: none !important;
+        transition: none !important
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main>
+    <section id="menu">
+      <div class="logo"><svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="#06121f" stroke-width="2">
+          <ellipse cx="12" cy="5" rx="8" ry="3" />
+          <path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3" />
+        </svg></div>
+      <h1>أسئلة قواعد البيانات</h1>
+      <p class="sub">اختر جزءاً أو ابدأ الاختبار الشامل</p>
+      <label class="card toggle">خلط الأسئلة عشوائياً<input type="checkbox" id="shuffleQ"></label>
+      <label class="card toggle">تفعيل مؤقت الاختبار<input type="checkbox" id="useTimer" checked></label>
+      <h2>الأجزاء</h2>
+      <div id="sections"></div>
+      <button class="btn main" id="all"></button>
+    </section>
+
+    <section id="quiz" class="hidden">
+      <div class="card top">
+        <div class="stats"><span class="g">✓ <span id="nOk"></span></span><span class="r">✗ <span
+              id="nNo"></span></span><span id="time">00:00</span><span id="pos" dir="ltr"></span></div>
+        <div class="bar"><i id="prog"></i></div>
+      </div>
+      <div class="card" id="qcard">
+        <div id="qtag"></div>
+        <p id="qtext"></p>
+        <div id="opts"></div>
+      </div>
+      <nav class="nav">
+        <div><button class="btn" id="prev">السابق</button><button class="btn main" id="next"></button></div>
+      </nav>
+      <button class="btn" id="quit">إنهاء والعودة للقائمة</button>
+    </section>
+
+    <section id="result" class="hidden">
+      <div class="ring" id="ring"><span id="pct">0%</span></div>
+      <p id="grade"></p>
+      <div class="three">
+        <div class="card g">صحيح<b id="rOk"></b></div>
+        <div class="card r">خطأ<b id="rNo"></b></div>
+        <div class="card">الوقت<b id="rTime"></b></div>
+      </div>
+      <p class="sub" id="skipped"></p>
+      <h2>سجل الأخطاء</h2>
+      <div id="log"></div>
+      <div class="actions">
+        <button class="btn main" id="retryWrong">إعادة اختبار الأخطاء فقط</button>
+        <button class="btn" id="retry">إعادة نفس الاختبار</button>
+        <button class="btn" id="home">القائمة الرئيسية</button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // كل سطر: الإجابة (✓ أو ✗) | العبارة — العلامة ~ سطر جديد
+    const RAW = `
+✗|تخزين التعليمات المناسبة لحل المشكلة من أهم وظائف التخزين الثانوي.
+✓|RAM تستقبل هذه الذاكرة البيانات والبرامج من وحدة الإدخال.
+✗|HDD تقوم باستقبال النتائج من وحدة الحساب والمنطق وتقوم بتخزينهم تخزيناً مؤقتاً.
+✗|RAM تقوم هذه الذاكرة بتخزين البيانات والبرامج تخزيناً دائماً.
+✓|يتطلب بناء نظام إدارة قواعد البيانات ثلاثة عناصر أساسية وهي (إنشاء قاعدة البيانات، إدارة قاعدة البيانات، والبرامج التشغيلية).
+✗|تصنيف قواعد البيانات إلى (هرمية، شبكية، وعلائقية) يرجع إلى طبيعة ونوع البيانات المدخلة.
+✗|محلل البيانات (Data Analyst) هو الشخص المسئول عن تصميم بنية قاعدة البيانات.
+✗|وضع الملف وتحديد الأسطوانة المحددة على القرص الصلب يُعد مسحاً خارجياً (External Scanning).
+✗|يُفضل تعريف حقل رقم الهاتف بنوع البيانات العددي الصحيح (INTEGER).
+✗|مصفوفة أرقام الهواتف يمكن اعتمادها كمفتاح أساسي (Primary Key) للجدول.
+✗|يمكن التراجع عن أوامر بناء وتعديل الهيكل البنائي (DDL) مثل DROP و CREATE.
+✗|إذا كتبنا أمر إدخال وقمنا بتحديد حقلين (مثل الاسم والمدينة) وأدخلنا قيمة واحدة فقط، يُعتبر الأمر صحيحاً.
+✓|باستخدام قاعدة بيانات البنك السابقة، الأمر:~SELECT * FROM [جدول العملاء];~يعرض كل بيانات العملاء من جدول العملاء.
+✓|الأمر:~SELECT [رقم الهاتف], [البريد الإلكتروني] FROM [جدول العملاء];~يعرض عمودي الهاتف والبريد الإلكتروني فقط لكل العملاء.
+✗|الأمر:~SELECT * FROM [جدول ملكية الحسابات]~WHERE [تاريخ فتح الحساب] BETWEEN '1-12-2026' AND '31-12-2026';~يعرض الحسابات التي فُتحت في شهر ديسمبر 2026 كلها.
+✗|الأمر:~SELECT [اسم العميل] FROM [جدول العملاء]~WHERE ([رقم العميل] = 3);~قد يعرض أكثر من عميل لأن رقم العميل يمكن أن يتكرر.
+✓|الأمر:~SELECT * FROM [جدول العملاء]~WHERE ([الوظيفة] <> "محاسب");~يعرض العملاء الذين وظيفتهم لا تساوي محاسب.
+✗|الأمر ينفذ بنجاح:~INSERT INTO Customers (customer_name, job)~VALUES ('Ali');
+✓|الأمر يعرض كل الأعمدة وكل الصفوف من جدول الحسابات:~SELECT * FROM Accounts;
+✗|الاستعلام:~SELECT [رقم الحساب]~FROM [جدول ملكية الحسابات]~WHERE SUM([حد السحب اليومي]) > 1000;~صحيح ويعمل بدون أخطاء.
+✓|Sort لا يُعتبر من أنواع البيانات في قواعد البيانات، بينما (Yes/No) و (OLE Object) يُعتبران من أنواع البيانات.
+✓|يمثل الشكل المستطيل الكيانات (Entities) في تصميم ورسم مخطط (ERD).
+✓|مرحلة مخطط علاقات الكيانات (ERD) هي المرحلة التي تحدد الكيانات والصفات والمفتاح الأساسي وتربط الكيانات بعلاقات.
+✓|تتكون الجداول في قواعد البيانات من السجلات (Records) والحقول (Fields).
+✓|مدير قواعد البيانات (DBA) هو الشخص المسؤول عن تحديد صلاحيات الوصول إلى قواعد البيانات وإدارتها.
+✓|نظم إدارة قواعد البيانات (DBMS) هي مجموعة متكاملة من البرامج التي تدير قاعدة البيانات وتتحكم فيها.
+✓|قواعد البيانات الهرمية هي النظام الذي يجب فيه البدء من الجذر للوصول إلى أي سجل (للإضافة، الاستعلام، الحذف، أو التعديل).
+✓|يُستخدم نوع البيانات مذكرة (Memo) لكتابة النصوص الطويلة جداً.
+✓|تعد لغة الاستعلام من العناصر والوظائف التابعة للغة معالجة البيانات (DML).
+✓|العلاقة (Relationship) هي التي تربط بين الكيانات في تصميم قواعد البيانات.
+✓|محلل النظام هو الشخص الذي يجمع متطلبات العميل ويجري المقابلات وينظم الاستقصاءات.
+✓|المخطط الخارجي (External Level) هو مستوى المخطط الذي يتعامل مباشرة مع المستخدم النهائي.
+✓|تُسمى قواعد المنطق المستخدمة لضمان اتساق البيانات وتجنب الأخطاء بـ القيود (Constraints).
+✓|المرحلة الثالثة في بناء وتصميم قواعد البيانات هي إنشاء نماذج قاعدة البيانات على الحاسب.
+✓|معالج الاستعلام (Query Processor) يفسر استعلامات المستخدمين ويحولها إلى أوامر يفهمها النظام وينفذها ويرجع النتائج الصحيحة.
+✓|لغة تعريف البيانات (DDL) هي مجموعة الأوامر التي تُستخدم لتحديد وتعديل الهيكلية والبنية العامة لقاعدة البيانات.
+✓|تُعتبر لغة الاستعلام من المكونات والأدوات الفرعية للغة معالجة البيانات (DML).
+✓|إدراج وتحديث وحذف واسترجاع البيانات يُعتبر من الوظائف والمهام الأساسية للغة DML.
+✗|البيانات من نوع (FLOAT) هي تمثل عدد صحيح لا يأخذ شكل الكسور العشرية.
+✗|المستوى الداخلي هو من مستويات نظام قواعد البيانات وهو الأقرب إلى المستخدمين النهائيين والمبرمجين.
+✓|الخصائص أو الصفات (Attributes) هي التي تميز الكيانات (Entities).
+✓|علاقة مجموعة لمجموعة (Many-To-Many) هي علاقة بين كيانين أو سجلين، السجل الأول يرتبط بمجموعة من السجلات الثانية والسجل الثاني يرتبط بمجموعة من السجلات الأولى.
+✗|يتم استخدام نموذج (ERD) في بيان الكيانات (Entities) فقط.
+✓|في المستوى المفاهيمي من مستويات قواعد البيانات يكون الهدف الرئيسي تعريف جميع الكيانات والسمات والعلاقات.
+✗|قواعد البيانات غير العلائقية هي نوع من قواعد البيانات قائم على مفهوم الكائنات ومبادئ البرمجة الكائنية (OOP).
+✓|في المشاركة الكلية (Total Participation) يجب على كل كيان في مجموعة الكيانات المشاركة في العلاقة على الأقل مرة واحدة.
+✓|في مرحلة الشكل الأول (1NF) يتطلب أن يكون كل خلية تحتوي على قيمة واحدة من البيانات.
+✗|تؤدي عملية تطبيع البيانات (Database Normalization) إلى وجود تكرار في البيانات.
+✓|المراقبة (Observations) تمثل إحدى الطرق المتبعة في الحصول على البيانات وهي أكثر الطرق دقة.
+✓|قاعدة البيانات السحابية (Cloud Database) تخزن فيها البيانات ضمن بيئة افتراضية.
+✓|الشكل الثالث (3NF) يتطلب عدم وجود اعتماديات متعدية، بمعنى أن السمات غير المفتاحية لا تعتمد على سمات غير مفتاحية أخرى.
+✗|القيمة (NULL) هي قيمة خاصة تستخدم للإشارة إلى أن القيمة في هذا الحقل تساوي صفر.
+✓|الصفة المركبة (Composite Attribute) يرمز لها بأشكال بيضاوية متصلة بأشكال بيضاوية أخرى.
+✗|المستوى المفاهيمي هو من مستويات نظام قواعد البيانات وهو الأقرب إلى المستخدمين النهائيين والمبرمجين.
+✗|التحليل يمثل إحدى الطرق المستخدمة في جمع البيانات وهي أكثر الطرق دقة.
+✗|في المستوى الداخلي من مستويات نظام قواعد البيانات يكون الهدف الرئيسي تعريف جميع الكيانات والسمات والعلاقات.
+✓|قواعد البيانات العلائقية هي نوع من قواعد البيانات تعتمد على مجموعة من الأعمدة والصفوف.
+✓|البيانات (Data) تعرف بأنها حقائق قد تكون على شكل رموز، أو إشارات، قابلة للتحليل والمعالجة.
+✓|قواعد البيانات لها القدرة على التعامل مع التغيرات والتجديد وتحليل المشكلات وصنع القرارات.
+`;
+    const SECTIONS = [["التخزين وأوامر SQL", 18], ["مراجعة المفاهيم", 20], ["امتحانات سابقة", 21]];
+
+    const LINES = RAW.trim().split("\n");
+    let start = 0;
+    const QUESTIONS = SECTIONS.flatMap(([name, count]) => {
+      const part = LINES.slice(start, start += count);
+      return part.map(line => {
+        const [mark, text] = line.split("|");
+        return { section: name, q: text.replaceAll("~", "\n"), options: ["صح", "خطأ"], answerIndex: mark === "✓" ? 0 : 1 };
+      });
+    });
+
+    const $ = id => document.getElementById(id);
+    const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+    const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0;[a[i], a[j]] = [a[j], a[i]]; } return a; };
+    const fmt = s => String(s / 60 | 0).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
+    const vibrate = p => { try { navigator.vibrate && navigator.vibrate(p); } catch (e) { } };
+
+    let source = [], quiz = [], index = 0, startTime = 0, clock, advance, ringFrame, screen = "menu";
+
+    function show(name) {
+      screen = name;
+      ["menu", "quiz", "result"].forEach(id => $(id).classList.toggle("hidden", id !== name));
+      scrollTo(0, 0);
+    }
+    function stop() { clearInterval(clock); clearTimeout(advance); cancelAnimationFrame(ringFrame); }
+    const elapsed = () => Math.floor((Date.now() - startTime) / 1000);
+
+    function prepare(q) {
+      return { base: q, q: q.q, section: q.section, options: q.options, answer: q.answerIndex, picked: null };
+    }
+
+    function begin(list) {
+      stop();
+      source = list;
+      quiz = list.map(prepare);
+      if ($("shuffleQ").checked) shuffle(quiz);
+      index = 0;
+      startTime = Date.now();
+      $("time").textContent = "00:00";
+      $("time").classList.toggle("hidden", !$("useTimer").checked);
+      clock = setInterval(() => $("time").textContent = fmt(elapsed()), 500);
+      show("quiz");
+      render();
+    }
+
+    function counts() {
+      const ok = quiz.filter(x => x.picked === x.answer).length;
+      const done = quiz.filter(x => x.picked !== null).length;
+      return { ok, no: done - ok, skipped: quiz.length - done };
+    }
+
+    function render(effect) {
+      const item = quiz[index], c = counts();
+      $("nOk").textContent = c.ok;
+      $("nNo").textContent = c.no;
+      $("pos").textContent = (index + 1) + " / " + quiz.length;
+      $("prog").style.width = (index + 1) / quiz.length * 100 + "%";
+      $("qtag").textContent = item.section;
+      $("qtext").textContent = item.q;
+      $("opts").replaceChildren(...item.options.map((text, i) => {
+        const b = el("button", "opt");
+        b.append(el("b", "", i + 1), el("span", "", text));
+        if (item.picked !== null) {
+          b.disabled = true;
+          if (i === item.answer) b.classList.add("ok");
+          else if (i === item.picked) b.classList.add("no");
+          if (effect && i === item.picked) b.classList.add(i === item.answer ? "pop" : "shake");
+        }
+        b.onclick = () => choose(i);
+        return b;
+      }));
+      $("prev").disabled = index === 0;
+      $("next").textContent = index === quiz.length - 1 ? "إنهاء الاختبار" : "التالي";
+    }
+
+    function choose(i) {
+      const item = quiz[index];
+      if (!item || item.picked !== null || i >= item.options.length) return;
+      item.picked = i;
+      const right = i === item.answer;
+      vibrate(right ? 25 : [60, 40, 60]);
+      render(true);
+      advance = setTimeout(next, right ? 900 : 1800);
+    }
+
+    function go(i) {
+      clearTimeout(advance);
+      if (i < 0 || i >= quiz.length) return;
+      index = i;
+      render();
+      const card = $("qcard");
+      card.style.animation = "none";
+      card.offsetWidth;
+      card.style.animation = "";
+      scrollTo(0, 0);
+    }
+    const next = () => index === quiz.length - 1 ? finish() : go(index + 1);
+
+    function finish() {
+      stop();
+      const time = elapsed(), c = counts(), pct = Math.round(c.ok / quiz.length * 100);
+      $("rOk").textContent = c.ok;
+      $("rNo").textContent = c.no;
+      $("rTime").textContent = fmt(time);
+      $("skipped").textContent = c.skipped ? "أسئلة بدون إجابة: " + c.skipped : "";
+      $("grade").textContent = pct >= 90 ? "ممتاز" : pct >= 80 ? "جيد جداً" : pct >= 70 ? "جيد" : pct >= 60 ? "مقبول" : "يحتاج إلى مراجعة";
+      const wrong = quiz.filter(x => x.picked !== null && x.picked !== x.answer);
+      $("log").replaceChildren(...wrong.map(x => {
+        const d = el("div", "card log");
+        d.append(el("p", "", x.q), el("p", "r", "✗ إجابتك: " + x.options[x.picked]), el("p", "g", "✓ الصحيحة: " + x.options[x.answer]));
+        return d;
+      }));
+      if (!wrong.length) $("log").append(el("p", "sub", "لا توجد أخطاء مسجلة."));
+      $("retryWrong").disabled = !wrong.length;
+      $("retryWrong").onclick = () => begin(wrong.map(x => x.base));
+      show("result");
+      const t0 = performance.now();
+      const step = t => {
+        const v = Math.round(pct * Math.min(1, Math.max(0, (t - t0) / 1000)));
+        $("ring").style.setProperty("--p", v);
+        $("pct").textContent = v + "%";
+        if (v < pct) ringFrame = requestAnimationFrame(step);
+      };
+      step(t0);
+      if (pct) ringFrame = requestAnimationFrame(step);
+    }
+
+    SECTIONS.forEach(([name, count]) => {
+      const b = el("button", "card sec");
+      b.append(el("span", "", name), el("small", "", "عدد الأسئلة: " + count));
+      b.onclick = () => begin(QUESTIONS.filter(q => q.section === name));
+      $("sections").append(b);
+    });
+    $("all").className = "btn main";
+    $("all").textContent = "ابدأ الاختبار الشامل (" + QUESTIONS.length + " سؤالاً)";
+    $("all").onclick = () => begin(QUESTIONS);
+    $("prev").onclick = () => go(index - 1);
+    $("next").onclick = next;
+    $("quit").onclick = $("home").onclick = () => { stop(); show("menu"); };
+    $("retry").onclick = () => begin(source);
+
+    // لوحة المفاتيح: 1 صح و2 خطأ، السهم الأيسر للتالي والأيمن للسابق
+    addEventListener("keydown", e => {
+      if (screen !== "quiz" || e.ctrlKey || e.metaKey || e.altKey) return;
+      const n = "12".indexOf(e.key) >= 0 ? Number(e.key) : "١٢".indexOf(e.key) + 1;
+      if (n > 0) choose(n - 1);
+      else if (e.key === "ArrowLeft") next();
+      else if (e.key === "ArrowRight") go(index - 1);
+    });
+
+    // السحب: إلى اليمين للتالي، إلى اليسار للسابق (مثل الكتاب العربي)
+    let touch = null;
+    $("quiz").addEventListener("touchstart", e => touch = e.touches.length === 1 ? e.touches[0] : null, { passive: true });
+    $("quiz").addEventListener("touchend", e => {
+      if (!touch) return;
+      const dx = e.changedTouches[0].clientX - touch.clientX, dy = e.changedTouches[0].clientY - touch.clientY;
+      touch = null;
+      if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+      if (dx < 0) go(index - 1);
+      else if (index < quiz.length - 1) go(index + 1);
+    }, { passive: true });
+  </script>
+</body>
+
+</html>

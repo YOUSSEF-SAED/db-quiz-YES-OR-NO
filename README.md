@@ -1,1 +1,0 @@
-# db-quiz-YES-OR-NO
